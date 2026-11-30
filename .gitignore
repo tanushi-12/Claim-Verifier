@@ -1,0 +1,9 @@
+.env
+cache.db
+__pycache__/
+eval/results_*.csv
+eval/shared_task_dev.jsonl
+check_models.py
+eval/results.csv
+*.pyc
+.venv/

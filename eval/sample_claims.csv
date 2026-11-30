@@ -1,0 +1,13 @@
+claim,label
+The Eiffel Tower is located in Paris France.,supported
+Water boils at 100 degrees Celsius at sea level.,supported
+Mount Everest is the tallest mountain above sea level.,supported
+Albert Einstein won the Nobel Prize in Physics in 1921.,supported
+Python was created by Guido van Rossum.,supported
+The Great Wall of China is visible from the Moon with the naked eye.,contradicted
+Humans use only 10 percent of their brains.,contradicted
+The capital of Australia is Sydney.,contradicted
+Lightning never strikes the same place twice.,contradicted
+The Pacific Ocean is the smallest ocean on Earth.,contradicted
+John Smith from Ohio had cereal for breakfast on March 3 1987.,not_enough_info
+A private meeting took place in a basement in Prague last night.,not_enough_info
