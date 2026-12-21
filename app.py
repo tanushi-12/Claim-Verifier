@@ -1,17 +1,35 @@
+import html
+import logging
+import os
+
 import streamlit as st
 
-from config import GROQ_API_KEY, TAVILY_API_KEY
+import config
 from core.pipeline import check_text
 from db import store
 from ui.components import META, hero, summary_bar, verdict_card
 from ui.styles import CSS
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+
 st.set_page_config(page_title="Claim Verifier", page_icon="🔎", layout="centered")
 st.markdown(CSS, unsafe_allow_html=True)
 
-if not GROQ_API_KEY or not TAVILY_API_KEY:
-    st.error("Missing API keys. Add GROQ_API_KEY and TAVILY_API_KEY to your .env file.")
+# Streamlit Cloud exposes secrets through st.secrets; copy them into config if .env is absent.
+try:
+    for _name in ("GROQ_API_KEY", "TAVILY_API_KEY"):
+        if not getattr(config, _name) and _name in st.secrets:
+            setattr(config, _name, st.secrets[_name])
+except Exception:  # noqa: BLE001 - no secrets file locally is fine
+    pass
+
+if not config.GROQ_API_KEY or not config.TAVILY_API_KEY:
+    st.error("Missing API keys. Add GROQ_API_KEY and TAVILY_API_KEY to your .env file "
+             "(or to Streamlit secrets when deployed).")
     st.stop()
+
+# The LLM client reads GROQ_API_KEY from the environment; the search client reads config.
+os.environ.setdefault("GROQ_API_KEY", config.GROQ_API_KEY)
 
 EXAMPLES = [
     "The capital of Australia is Sydney.",
@@ -24,7 +42,6 @@ def set_example(text: str):
     st.session_state["claim_input"] = text
 
 
-
 with st.sidebar:
     st.markdown("### Settings")
     use_cache = st.toggle("Use SQLite cache", value=True)
@@ -32,6 +49,7 @@ with st.sidebar:
         store.clear_cache()
         st.session_state["results"] = []
         st.session_state["no_claims"] = False
+        st.session_state["total_claims"] = 0
         st.rerun()
 
     st.markdown("### Recent checks")
@@ -48,7 +66,7 @@ def render_history():
             color = META[item["label"]][2]
             st.markdown(
                 f'<div class="hist"><b style="color:{color}">{icon}</b>&nbsp; '
-                f'{item["claim"][:60]}</div>',
+                f'{html.escape(item["claim"][:60])}</div>',
                 unsafe_allow_html=True,
             )
 
@@ -62,6 +80,7 @@ text = st.text_area(
     "Claim or text to check",
     key="claim_input",
     height=130,
+    max_chars=config.MAX_INPUT_CHARS,
     label_visibility="collapsed",
     placeholder="Paste a claim or a paragraph",
 )
@@ -76,12 +95,14 @@ if go:
     error_msg = None
     with st.status("Planning, researching and verifying...", expanded=False) as status:
         try:
-            res = check_text(text, use_cache=use_cache)
+            res, total = check_text(text, use_cache=use_cache)
             st.session_state["results"] = res
+            st.session_state["total_claims"] = total
             st.session_state["no_claims"] = not res
             status.update(label="Done", state="complete")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - shown to the user below
             st.session_state["results"] = []
+            st.session_state["total_claims"] = 0
             st.session_state["no_claims"] = False
             error_msg = str(e)
             status.update(label="Something went wrong", state="error")
@@ -91,11 +112,15 @@ if go:
 
 
 results = st.session_state.get("results", [])
+total_claims = st.session_state.get("total_claims", 0)
 
 if st.session_state.get("no_claims"):
     st.warning("No checkable factual claims were found in that text.")
 
 if results:
+    if total_claims > len(results):
+        st.info(f"Found {total_claims} claims; checking the first {len(results)}. "
+                "Paste the rest separately to check them.")
     summary_bar(results)
     for i, r in enumerate(results):
         verdict_card(r, i)

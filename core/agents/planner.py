@@ -1,6 +1,10 @@
+import logging
+
 import config
 from core.llm import structured_llm
 from core.schemas import Plan
+
+log = logging.getLogger(__name__)
 
 
 def plan(claim: str) -> list[str]:
@@ -13,7 +17,8 @@ def plan(claim: str) -> list[str]:
     )
     try:
         queries = structured_llm(Plan, cheap=True).invoke(prompt).queries
-    except Exception:
+    except Exception as e:  # noqa: BLE001 - planning is optional, fall back to the raw claim
+        log.warning("planner failed: %s", str(e)[:200])
         return [claim]
     queries = [q.strip() for q in queries if q.strip()][:2]
     return queries or [claim]

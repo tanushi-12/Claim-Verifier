@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest==9.2.0
+datasets  # only needed by eval/fetch_fever.py (Hugging Face fallback)

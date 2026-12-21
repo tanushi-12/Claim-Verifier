@@ -56,13 +56,16 @@ def verdict_card(r: dict, idx: int):
           <div class="claimtext">“{html.escape(r["claim"])}”</div>
           <div class="meter-row">
             <div class="meter"><div style="width:{pct}%"></div></div>
-            <div class="meter-label">{pct}% confidence</div>
+            <div class="meter-label">{pct}% model confidence</div>
           </div>
           <div class="meta">{meta}</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    if r.get("error"):
+        st.warning("This check failed (search or model error). Try again in a moment.")
 
     t1, t2, t3 = st.tabs(["Reasoning", f"Sources ({len(r['sources'])})", "Agent trace"])
 
@@ -86,7 +89,7 @@ def verdict_card(r: dict, idx: int):
     with t3:
         steps = r.get("trace", [])
         if not steps:
-            st.caption("No trace (cached result or agents off).")
+            st.caption("No agent trace available (agents off or the check failed).")
         else:
             items = ""
             for s in steps:
