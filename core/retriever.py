@@ -13,6 +13,7 @@ _client = None
 class SearchError(RuntimeError):
     
 
+
 def _get_client() -> TavilyClient:
     global _client
     if _client is None:
@@ -45,6 +46,10 @@ def get_evidence(query: str, k: int = None, depth: str = "basic") -> list[dict]:
     
     k = k or config.MAX_EVIDENCE
     if config.USE_TRUSTED_DOMAINS:
+        results = _search(query, k, depth, config.TRUSTED_DOMAINS)
+        if len(results) >= config.MIN_TRUSTED_RESULTS:
+            return results
+    return _search(query, k, depth, None)
         results = _search(query, k, depth, config.TRUSTED_DOMAINS)
         if len(results) >= config.MIN_TRUSTED_RESULTS:
             return results
