@@ -25,7 +25,7 @@ def _hash(key: str) -> str:
 
 
 def get_cached(key: str):
-    """`key` should encode the claim AND the pipeline settings (see pipeline.cache_key)."""
+    
     with closing(_conn()) as conn:
         row = conn.execute(
             "SELECT result FROM verdicts "
@@ -44,7 +44,7 @@ def save_cached(claim: str, key: str, result: dict) -> None:
 
 
 def get_history(limit: int = 20) -> list[dict]:
-    """Most recent checks, one row per distinct claim."""
+    
     with closing(_conn()) as conn:
         rows = conn.execute(
             "SELECT result, created_at FROM verdicts ORDER BY created_at DESC LIMIT ?",
