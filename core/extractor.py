@@ -4,7 +4,7 @@ from core.schemas import Claims
 
 
 def extract_claims(text: str) -> list[str]:
-    """Return ALL distinct claims found. The caller decides how many to check."""
+    
     text = text.strip()[: config.MAX_INPUT_CHARS]
     prompt = (
         "Extract the distinct, checkable factual claims from the text below. "
