@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 
 
 def cache_key(claim: str) -> str:
-    """Claim text plus every setting that can change the verdict."""
+    
     return "|".join(map(str, [
         claim.strip().lower(), config.MODEL, config.USE_AGENTS, config.USE_PLANNER,
         config.USE_RESEARCHER_LOOP, config.USE_CRITIC, config.CRITIC_REVIEW_ALL,
@@ -22,7 +22,7 @@ def cache_key(claim: str) -> str:
 
 
 def check_claim(claim: str, use_cache: bool = True) -> dict:
-    """Verify one claim. Raises if search or the LLM fails; check_text handles that per claim."""
+    
     claim = claim.strip()
     key = cache_key(claim)
 
@@ -63,7 +63,7 @@ def check_claim(claim: str, use_cache: bool = True) -> dict:
 
 
 def _safe_check(claim: str, use_cache: bool) -> dict:
-    """One failing claim must not discard the rest of the batch."""
+    
     try:
         return check_claim(claim, use_cache)
     except Exception as e:  # noqa: BLE001 - reported to the user as an error card
@@ -84,7 +84,7 @@ def _safe_check(claim: str, use_cache: bool) -> dict:
 
 
 def check_text(text: str, use_cache: bool = True) -> tuple[list[dict], int]:
-    """Return (results, total_claims_found). Only the first MAX_CLAIMS are checked."""
+    
     claims = extract_claims(text)
     total = len(claims)
     if not claims:
