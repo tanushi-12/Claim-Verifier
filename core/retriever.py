@@ -11,8 +11,7 @@ _client = None
 
 
 class SearchError(RuntimeError):
-    """Raised when web search keeps failing, so a failure is never mistaken for 'no evidence'."""
-
+    
 
 def _get_client() -> TavilyClient:
     global _client
@@ -43,7 +42,7 @@ def _search(query: str, k: int, depth: str, domains) -> list[dict]:
 
 
 def get_evidence(query: str, k: int = None, depth: str = "basic") -> list[dict]:
-    """Trusted domains first; fall back to the open web if too few results."""
+    
     k = k or config.MAX_EVIDENCE
     if config.USE_TRUSTED_DOMAINS:
         results = _search(query, k, depth, config.TRUSTED_DOMAINS)
