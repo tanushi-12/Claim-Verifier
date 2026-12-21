@@ -7,16 +7,12 @@ import config
 
 @pytest.fixture(autouse=True)
 def isolated_db(tmp_path, monkeypatch):
-    """Every test gets its own empty SQLite cache."""
+   
     monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "test_cache.db"))
 
 
 def fake_llm(responses):
-    """Build a stand-in for core.llm.structured_llm.
-
-    `responses` maps a pydantic schema class to the object .invoke() should return
-    (or an Exception instance to raise).
-    """
+   
     def factory(schema, cheap=False):
         def invoke(_prompt):
             out = responses[schema]
